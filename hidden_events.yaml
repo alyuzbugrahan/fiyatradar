@@ -1,0 +1,39 @@
+# Hidden chaos events for future simulated days (after 2026-11-27).
+# Loaded by the simulator during `next-day`. Every event must be logged to _truth/chaos_log.parquet.
+# Do not print, summarize or describe these events anywhere (chat, logs, README, docs, commits, test names).
+
+events:
+  - id: H1
+    date: "2026-11-30"
+    store: A
+    type: api_outage
+    details:
+      description: "Store A returns HTTP 503 for every request with date=2026-11-30 while the simulated clock is 2026-11-30. Once the clock advances to 2026-12-01, data for 2026-11-30 becomes available normally."
+
+  - id: H2
+    date: "2026-12-02"
+    store: B
+    type: encoding_change
+    details:
+      description: "The B file for 2026-12-02 is written in Windows-1254 (cp1254) instead of UTF-8. Content otherwise unchanged. Make sure several product names in this file contain Turkish characters (ş, ğ, ı, İ, ç, ö, ü)."
+
+  - id: H3
+    date: "2026-12-04"
+    store: C
+    type: duplicate_rows
+    details:
+      description: "For ~3% of products, the prices row inserted for 2026-12-04 is inserted twice (identical values, identical updated_at, different id)."
+
+  - id: H4
+    date: "2026-12-06"
+    store: B
+    type: truncated_file
+    details:
+      description: "The B file for 2026-12-06 contains only the header and the first ~40% of rows; the last row is cut in the middle (incomplete line, no trailing newline)."
+
+  - id: H5
+    date: "2026-12-08"
+    store: A
+    type: unit_change
+    details:
+      description: "Starting 2026-12-08, Store A silently switches prices to TL with decimals but keeps the field names price_kurus and campaign_price_kurus (values become floats like 45.9 instead of 4590). Persists for all later dates."
