@@ -24,6 +24,7 @@ import httpx
 import pandas as pd
 
 from simulator.config.settings import SEED_PRODUCTS_PATH, load_settings
+from simulator.world.text import turkish_lower, turkish_upper
 
 log = logging.getLogger("fetch_products")
 
@@ -182,15 +183,6 @@ def fetch_cleaning_brands(client: httpx.Client, base_url: str) -> list[dict]:
         per_brand.append([r for r in rows if r["category_group"] == "temizlik"][:MAX_PER_BRAND])
         log.info("cleaning brand %s: %d products", b, len(per_brand[-1]))
     return [r for rank in range(MAX_PER_BRAND) for rows in per_brand if rank < len(rows) for r in [rows[rank]]]
-
-
-def turkish_lower(s: str) -> str:
-    # Python's lower() maps "İ" to "i" + combining dot and "I" to "i"; Turkish needs İ→i and I→ı.
-    return s.replace("İ", "i").replace("I", "ı").lower()
-
-
-def turkish_upper(s: str) -> str:
-    return s.replace("i", "İ").replace("ı", "I").upper()
 
 
 def brand_key(brand: str) -> str:

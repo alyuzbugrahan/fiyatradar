@@ -129,6 +129,13 @@ class World:
             self._paths[store] = (sold, *(np.stack(a) for a in zip(*paths)))
         return self._paths[store]
 
+    def sold(self, store: str) -> pd.DataFrame:
+        """Products the store sells, in master_id order (the row order of every per-store matrix)."""
+        return self._store(store)[0]
+
+    def price_matrix(self, store: str) -> np.ndarray:
+        return self._store(store)[1]
+
     def day(self, store: str, d: date) -> pd.DataFrame:
         """True state of every product the store sells on day d."""
         return self.range(store, d, d)
