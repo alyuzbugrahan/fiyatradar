@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+
+# Generated store output and simulator state
+data/
+simulator/state/
+
+# Ground truth is generated; only its README is tracked
+simulator/_truth/*
+!simulator/_truth/README.md
+
+# Local cache of Open Food Facts search pages
+simulator/seed/.off_cache/

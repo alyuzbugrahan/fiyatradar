@@ -1,0 +1,39 @@
+services:
+  store-a:
+    build:
+      context: .
+      dockerfile: simulator/stores/store_a_api/Dockerfile
+    ports:
+      - "${STORE_A_HOST}:${STORE_A_PORT}:8000"
+    environment:
+      STORE_A_API_KEY: ${STORE_A_API_KEY}
+      STORE_A_ERROR_RATE: ${STORE_A_ERROR_RATE}
+      STORE_A_RATE_LIMIT_PER_MIN: ${STORE_A_RATE_LIMIT_PER_MIN}
+      STORE_A_SNAPSHOT_DIR: /data/store_a
+      STORE_A_CLOCK_PATH: /state/clock.json
+    # Directory mounts (not file mounts) so atomic renames of snapshots and clock.json are visible.
+    volumes:
+      - ${OUTPUT_ROOT}/data/store_a:/data/store_a:ro
+      - ${OUTPUT_ROOT}/simulator/state:/state:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      retries: 10
+
+  store-c:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${STORE_C_ADMIN_USER}
+      POSTGRES_PASSWORD: ${STORE_C_ADMIN_PASSWORD}
+      POSTGRES_DB: ${STORE_C_DB}
+    ports:
+      - "${STORE_C_HOST}:${STORE_C_PORT}:5432"
+    volumes:
+      - kasa-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${STORE_C_ADMIN_USER} -d ${STORE_C_DB}"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  kasa-data:
