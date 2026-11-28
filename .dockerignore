@@ -1,0 +1,9 @@
+.git
+.venv
+data
+simulator/_truth
+simulator/state
+simulator/seed
+docs
+**/__pycache__
+.env
