@@ -14,3 +14,4 @@ simulator/_truth/*
 
 # Local cache of Open Food Facts search pages
 simulator/seed/.off_cache/
+simulator/config/hidden_events.yaml

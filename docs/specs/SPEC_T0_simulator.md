@@ -8,8 +8,6 @@ FiyatRadar is a (fictional) Turkish price-comparison platform. Partner stores se
 - **Do NOT build** any ingestion, storage, transformation or orchestration code. No Airflow, dbt, Iceberg, SeaweedFS in this task.
 - Code, comments, README and commit messages in **English**.
 
-Work in **plan mode first**: propose the plan (modules, files, data flow) and wait for approval before writing code.
-
 ## 1. Core design: world model + store adapters
 
 ```
@@ -137,10 +135,10 @@ All chaos is seeded and logged to `_truth/chaos_log.parquet`.
 | Name variations | B (always), C (uppercase) | continuous | B per-SKU variant of the canonical name: case changes, unit spelling (`1L` / `1 LT` / `1lt` / `1000 ml`), word reorder, missing Turkish chars (ş→s, ğ→g), occasional small typo. ~10% of B SKUs change name once in the period |
 | API errors and rate limit | A | continuous | see §4 |
 
-### 5.1 Hidden events
-- File `simulator/config/hidden_events.yaml` (provided separately) defines additional events on **future dates (after 2026-11-27)**. The simulator must load and apply them during `next-day` and log them to `chaos_log`.
-- **Never print, summarize, quote or describe the contents of `hidden_events.yaml`** in chat output, logs, README, docs, commit messages or test names. Tests may verify that hidden events are applied, but only via a generic check (e.g. "every event in the file appears in chaos_log") without naming them.
-- If the file is missing, run without hidden events (no error).
+### 5.1 Undisclosed events
+- An optional file `simulator/config/hidden_events.yaml` defines additional events on **future dates (after 2026-11-27)**. The simulator loads and applies them during `next-day` and logs them to `chaos_log`.
+- These events are deliberately undisclosed, so that the pipeline is tested against problems it was not designed for. Logs, docs, commit messages and test names do not describe them; tests only check generically that every event in the file appears in `chaos_log`.
+- If the file is missing, the simulator runs without them (no error).
 
 ## 6. Commands and project layout
 
@@ -171,7 +169,7 @@ fiyatradar/
 └── simulator/
     ├── config/
     │   ├── settings.py
-    │   └── hidden_events.yaml   # provided separately, do not describe
+    │   └── hidden_events.yaml   # optional, undisclosed future events
     ├── seed/products.parquet
     ├── scripts/fetch_products.py
     ├── world/                   # world model: prices, campaigns, stock, chaos calendar
