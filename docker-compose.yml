@@ -34,6 +34,26 @@ services:
       test: ["CMD-SHELL", "pg_isready -U ${STORE_C_ADMIN_USER} -d ${STORE_C_DB}"]
       interval: 5s
       retries: 10
+  landing:
+    image: chrislusf/seaweedfs:latest
+    environment:
+      S3_ACCESS_KEY: ${LANDING_ACCESS_KEY}
+      S3_SECRET_KEY: ${LANDING_SECRET_KEY}
+    # Writes the S3 credentials file from env at startup, then starts SeaweedFS with its S3 API.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /tmp/s3.json <<EOF
+        {"identities": [{"name": "fiyatradar",
+          "credentials": [{"accessKey": "$$S3_ACCESS_KEY", "secretKey": "$$S3_SECRET_KEY"}],
+          "actions": ["Admin", "Read", "Write", "List", "Tagging"]}]}
+        EOF
+        exec weed server -dir=/data -s3 -s3.port=8333 -s3.config=/tmp/s3.json
+    ports:
+      - "${LANDING_HOST}:${LANDING_PORT}:8333"
+    volumes:
+      - landing-data:/data
 
 volumes:
   kasa-data:
+  landing-data:
