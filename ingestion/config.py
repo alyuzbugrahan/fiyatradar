@@ -15,6 +15,8 @@ class IngestionSettings:
     landing_bucket: str
     landing_region: str
     store_b_drop_dir: Path
+    store_a_base_url: str
+    store_a_api_key: str = field(repr=False)
     #None means "use the AWS default" (real S3, credentials from IAM / AWS profile).
     landing_endpoint: str | None = None
     landing_access_key: str | None = field(default=None, repr=False)
@@ -30,6 +32,8 @@ def load_settings() -> IngestionSettings:
         landing_bucket=os.environ["LANDING_BUCKET"],
         landing_region=os.environ["LANDING_REGION"],
         store_b_drop_dir=REPO_ROOT / os.environ["STORE_B_DROP_DIR"],
+        store_a_base_url=os.environ["STORE_A_BASE_URL"],
+        store_a_api_key=os.environ["STORE_A_API_KEY"],
         landing_endpoint=os.environ.get("LANDING_ENDPOINT") or None,
         landing_access_key=os.environ.get("LANDING_ACCESS_KEY") or None,
         landing_secret_key=os.environ.get("LANDING_SECRET_KEY") or None,
