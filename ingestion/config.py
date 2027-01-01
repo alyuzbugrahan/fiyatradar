@@ -21,7 +21,6 @@ class IngestionSettings:
     landing_endpoint: str | None = None
     landing_access_key: str | None = field(default=None, repr=False)
     landing_secret_key: str | None = field(default=None, repr=False)
-    landing_region: str
     
 
 

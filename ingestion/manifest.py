@@ -1,6 +1,5 @@
 """Landing keys and the append-only manifest."""
 
-from numpy.core import records
 import hashlib
 import json
 from dataclasses import asdict, dataclass
@@ -28,7 +27,7 @@ class ManifestRecord:
     ingested_at: str                        #UTC, ISO 8601
     content_hash: str | None = None
     landing_key: str | None = None
-    size_bytes: str | None = None
+    size_bytes: int | None = None
     delivered_at: str | None = None         #when the source made the data available, if knowm
 
 
@@ -40,7 +39,7 @@ def write_record(client, bucket: str, record: ManifestRecord) -> str:
         f"{stamp}_{digest}_{record.status}.json"
     )
     storage.put_bytes(client, bucket, key, json.dumps(asdict(record)).encode("utf-8"))
-    return records
+    return key
 
 
 def read_records(client, bucket: str, store: str, day: date) -> list[ManifestRecord]:
