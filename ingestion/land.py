@@ -32,3 +32,13 @@ def land(client, bucket: str, store: str, day: date, fetched: Fetched  | None, n
         delivered_at=fetched.delivered_at.isoformat() if fetched.delivered_at else None,
     ))
     return "landed"
+
+def record_partial(client, bucket: str, store: str, day: date, now: datetime) -> str:
+    """Log an incomplete fetch. No data is landed, so the day still count as missing."""
+    manifest.write_record(client, bucket, ManifestRecord(
+        store=store,
+        date=day.isoformat(),
+        status="partial",
+        ingested_at=now.isoformat(),
+    ))
+    return "partial"
