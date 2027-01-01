@@ -12,11 +12,12 @@ from ingestion.land import land, record_partial
 from ingestion.sources.common import Fetched
 from ingestion.sources.store_a import FetchFailed, fetch_a
 from ingestion.sources.store_b import fetch_b
+from ingestion.sources.store_c import fetch_c
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Ingest store data into the landing zone.")
-    parser.add_argument("--store", choices=["A", "B"], required=True)
+    parser.add_argument("--store", choices=["A", "B", "C"], required=True)
     parser.add_argument("--start", type=date.fromisoformat, required=True)
     parser.add_argument("--end", type=date.fromisoformat, help="defaults to --start")
     parser.add_argument("--as-of", type=datetime.fromisoformat,
@@ -30,8 +31,9 @@ def parse_args() -> argparse.Namespace:
 def fetch_day(settings: IngestionSettings, args: argparse.Namespace, day: date) -> Fetched | None:
     if args.store == "A":
         return fetch_a(settings.store_a_base_url, settings.store_a_api_key, day, args.max_attempts)
-    return fetch_b(settings.store_b_drop_dir, day, args.as_of)
-
+    if args.store == "B":
+        return fetch_b(settings.store_b_drop_dir, day, args.as_of)
+    return fetch_c(settings.store_c_dsn, day)
 
 def main() -> None:
     args = parse_args()
